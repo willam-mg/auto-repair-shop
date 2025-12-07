@@ -5,15 +5,13 @@ namespace App\Enums;
 enum UserRoleEnum: string
 {
     case ADMIN = 'admin';
-    case RIDER = 'rider';
-    case DRIVER = 'driver';
+    case MECHANIC = 'mechanic';
 
     public function label(): string
     {
         return match($this){
             self::ADMIN => 'Administrador',
-            self::RIDER => 'Usuario',
-            self::DRIVER => 'Conductor',
+            self::MECHANIC => 'Mecanico',
         };
     }
 
