@@ -7,7 +7,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Orden extends Model
 {
-    
+    const STATUS_PENDDING = 0;
+    const STATUS_PROCESING = 1;
+    const STATUS_DONE = 2;
+
     use SoftDeletes;
     /**
      * The attributes that are mass assignable.

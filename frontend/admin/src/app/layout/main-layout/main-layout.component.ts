@@ -5,6 +5,7 @@ import { DeviceDetectorService } from 'ngx-device-detector';
 import { LoginService } from 'src/app/login/login.service';
 import { User } from 'src/app/models/user';
 import { Title } from '@angular/platform-browser';
+import { UserRole } from '@app/shared/enums/user.role.enum';
 
 @Component({
   selector: 'app-main-layout',
@@ -14,6 +15,7 @@ import { Title } from '@angular/platform-browser';
 })
 export class MainLayoutComponent implements OnInit {
   userData: User;
+  userRole = UserRole;
   constructor(public readonly router: Router,
               public dataService: DataService, 
               public deviceService: DeviceDetectorService,

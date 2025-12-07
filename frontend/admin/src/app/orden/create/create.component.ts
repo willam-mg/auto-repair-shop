@@ -9,6 +9,7 @@ import { AccesorioService } from 'src/app/accesorio/accesorio.service';
 import { Accesorio } from 'src/app/models/accesorio';
 import { Orden } from 'src/app/models/orden';
 import { OrdenService } from '../orden.service';
+import { OrderStatus } from '@app/shared/enums/order.status.enum';
 
 @Component({
   selector: 'app-create',

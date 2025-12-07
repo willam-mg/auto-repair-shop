@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Mecanico;
-use App\Orden;
-use App\SolicitudTrabajo;
-use App\DetalleRepuesto;
-use App\DetalleManoObra;
-use App\EstadoVehiculo;
+use App\Models\Mecanico;
+use App\Models\Orden;
+use App\Models\SolicitudTrabajo;
+use App\Models\DetalleRepuesto;
+use App\Models\DetalleManoObra;
+use App\Models\EstadoVehiculo;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
@@ -476,17 +476,18 @@ class OrdenController extends Controller
         if ($request->has('filter') && $request->filter != 'null' && $request->filter != null){
             $filter = json_decode($request->filter, true);
             $page = $request->page ? $request->page : 1;
-            if($filter['propietario'] != "" || $filter['placa'] != "" || $filter['modelo'] != "" || $filter['color'] != "" || $filter['estado'] != ""){
-                // $page = 1;
-            }
-            if ( $filter['estado'] == 2 ){
+            // if($filter['propietario'] != "" || $filter['placa'] != "" || $filter['modelo'] != "" || $filter['color'] != "" || $filter['estado'] != ""){
+            //     // $page = 1;
+            // }
+            if ( $filter['estado'] == Orden::STATUS_PROCESING ){
                 $rows = Orden::where('propietario', 'like', '%'.$filter['propietario'].'%')
                     ->where('placa', 'like', '%'.$filter['placa'].'%')
                     ->where('modelo', 'like', '%'.$filter['modelo'].'%')
                     ->where('color', 'like', '%'.$filter['color'].'%')
                     ->orderBy('id', 'desc')
                     ->paginate($request->per_page?:5, ['*'], 'page', $page);
-            }else{
+            }else {
+            // }else if ($filter['estado'] == Orden::STATUS_DONE) {
                 $rows = Orden::where('propietario', 'like', '%'.$filter['propietario'].'%')
                     ->where('placa', 'like', '%'.$filter['placa'].'%')
                     ->where('modelo', 'like', '%'.$filter['modelo'].'%')

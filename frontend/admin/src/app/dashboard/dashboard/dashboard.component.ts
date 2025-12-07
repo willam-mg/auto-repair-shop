@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
+import { UserRole } from '@app/shared/enums/user.role.enum';
 import { LoginService } from 'src/app/login/login.service';
 import { User } from 'src/app/models/user';
 
@@ -11,6 +12,7 @@ import { User } from 'src/app/models/user';
 })
 export class DashboardComponent implements OnInit {
   userData: User;
+  userRole = UserRole;
   constructor(private title: Title,
               private loginService: LoginService) { 
     this.title.setTitle(`Valle motor's`);

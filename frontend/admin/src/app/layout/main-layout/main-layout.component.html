@@ -46,12 +46,12 @@
           &nbsp;
           Inicio
         </a>
-        <a *ngIf="userData.type === 1" mat-list-item [routerLink]="['/users']" [routerLinkActive]="router.url=='/users'?'active-menu':''">
+        <a *ngIf="userData.role === userRole.ADMIN" mat-list-item [routerLink]="['/users']" [routerLinkActive]="router.url=='/users'?'active-menu':''">
           <mat-icon class="pull-right">person</mat-icon>
           &nbsp;
           Administradores
         </a>
-        <a *ngIf="userData.type === 1" mat-list-item [routerLink]="['/mecanicos']" [routerLinkActive]="router.url=='/mecanicos'?'active-menu':''">
+        <a *ngIf="userData.role === userRole.ADMIN" mat-list-item [routerLink]="['/mecanicos']" [routerLinkActive]="router.url=='/mecanicos'?'active-menu':''">
           <mat-icon class="pull-right">work</mat-icon>
           &nbsp;
           Mecanicos
@@ -61,7 +61,7 @@
           &nbsp;
           Accesorios
         </a> -->
-        <a *ngIf="userData.type === 1" mat-list-item [routerLink]="['/repuestos']" [routerLinkActive]="router.url=='/repuestos'?'active-menu':''">
+        <a *ngIf="userData.role === userRole.ADMIN" mat-list-item [routerLink]="['/repuestos']" [routerLinkActive]="router.url=='/repuestos'?'active-menu':''">
           <mat-icon class="pull-right">settings</mat-icon>
           &nbsp;
           Repuestos
@@ -199,12 +199,12 @@
             </a>
           </td>
 
-          <td class="text-center" *ngIf="userData.type === 1">
+          <td class="text-center" *ngIf="userData.role === userRole.ADMIN">
             <a mat-icon-button [routerLink]="['/mecanicos']" [color]="router.url=='/mecanicos'?'primary':''">
               <mat-icon class="pull-right">work</mat-icon>
             </a>
           </td>
-          <td class="text-center" *ngIf="userData.type === 1">
+          <td class="text-center" *ngIf="userData.role === userRole.ADMIN">
             <a mat-icon-button [routerLink]="['/repuestos']" [color]="router.url=='/repuestos'?'primary':''">
               <mat-icon class="pull-right">settings</mat-icon>
             </a>

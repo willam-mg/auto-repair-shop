@@ -79,7 +79,7 @@ class LoginController extends Controller{
             'email'=>$user->email,
             'foto'=>$user->foto,
             'accessToken'=>$accessToken,
-            'type'=>$user->type
+            'role'=>$user->role
         ]);
     }
 

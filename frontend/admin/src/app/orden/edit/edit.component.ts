@@ -5,6 +5,7 @@ import { Orden } from 'src/app/models/orden';
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
 import { OrdenService } from '../orden.service';
 import { MatDialog } from '@angular/material/dialog';
+import { OrderStatus } from '@app/shared/enums/order.status.enum';
 
 @Component({
   selector: 'app-edit',

@@ -79,6 +79,7 @@ export class OrdenService {
     params = params.append('page', this.page.index.toString());
     params = params.append('per_page', this.page.size.toString());
     params = params.append('filter', JSON.stringify(filterSearch));
+    // params = params.append('estado', 2);
 
     return this.http.get(path + '/orden/all', {
       headers: new HttpHeaders(environment.apiConfig.headers),

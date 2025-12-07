@@ -5,6 +5,8 @@ import { LoginService } from 'src/app/login/login.service';
 import { Orden } from 'src/app/models/orden';
 import { User } from 'src/app/models/user';
 import { OrdenService } from '../orden.service';
+import { OrderStatus } from '@app/shared/enums/order.status.enum';
+import { UserRole } from '@app/shared/enums/user.role.enum';
 
 @Component({
   selector: 'app-list',
@@ -16,6 +18,7 @@ export class ListComponent implements OnInit {
   ordenes: Array<Orden>;
   notFound: boolean;
   submitted: boolean;
+  userRole = UserRole;
   displayedColumns: string[] = [
     'nombre_completo',
     'vehiculo',
@@ -50,6 +53,7 @@ export class ListComponent implements OnInit {
       placa: new FormControl(this.filterSearch.placa, []),
       modelo: new FormControl(this.filterSearch.modelo, []),
       color: new FormControl(this.filterSearch.color, []),
+      estado: new FormControl(this.filterSearch.estado, []),
     });
     this.showSearch = false;
   }

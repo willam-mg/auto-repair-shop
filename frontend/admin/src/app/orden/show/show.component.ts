@@ -8,6 +8,7 @@ import { Orden } from 'src/app/models/orden';
 import { Repuesto } from 'src/app/models/repuesto';
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
 import { OrdenService } from '../orden.service';
+import { OrderStatus } from '@app/shared/enums/order.status.enum';
 
 @Component({
   selector: 'app-show',

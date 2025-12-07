@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\User;
-use App\Mecanico;
+use App\Models\User;
+use App\Models\Mecanico;
 use App\Codigo;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Hash;

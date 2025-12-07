@@ -6,6 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DetalleManoObra } from 'src/app/models/detalle-mano-obra';
 import { Orden } from 'src/app/models/orden';
 import { OrdenService } from '../orden.service';
+import { OrderStatus } from '@app/shared/enums/order.status.enum';
 
 @Component({
   selector: 'app-mano-obra',
