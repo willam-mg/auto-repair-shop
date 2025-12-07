@@ -24,17 +24,8 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ChangePasswordComponent } from './change-password/change-password.component';
 import { ProfileComponent } from './profile/profile.component';
-
 @NgModule({
-  declarations: [
-    UserComponent, 
-    CreateComponent, 
-    ListComponent, 
-    ShowComponent, 
-    EditComponent, 
-    ChangePasswordComponent, 
-    ProfileComponent,
-  ],
+  declarations: [UserComponent, CreateComponent, ListComponent, ShowComponent, EditComponent, ChangePasswordComponent, ProfileComponent],
   imports: [
     CommonModule,
     UserRoutingModule,

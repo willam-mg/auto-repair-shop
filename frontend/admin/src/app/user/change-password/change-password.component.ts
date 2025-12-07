@@ -10,13 +10,12 @@ import { Location } from '@angular/common';
 @Component({
   selector: 'app-change-password',
   templateUrl: './change-password.component.html',
-  standalone: false,
   styleUrls: ['./change-password.component.css']
 })
 export class ChangePasswordComponent implements OnInit {
-  user!: User;
+  user: User;
   submitted: boolean;
-  formUser!: FormGroup;
+  formUser: FormGroup;
   
   constructor(
     private userService: UserService,
@@ -25,11 +24,10 @@ export class ChangePasswordComponent implements OnInit {
     public location:Location,
     private router: Router) {
     this.submitted = false;
-    this.user = new User;
   }
 
   ngOnInit() {
-    this.user = this.loginService.getUser()!;
+    this.user = this.loginService.getUser();
     this.formUser = new FormGroup({
       password: new FormControl('', [
         Validators.required,
@@ -67,7 +65,7 @@ export class ChangePasswordComponent implements OnInit {
     }
   }
 
-  showPassword(input: any, confirm = false) {
+  showPassword(input, confirm = false) {
     if (input.type == 'password') {
       input.type = 'text';
     } else {

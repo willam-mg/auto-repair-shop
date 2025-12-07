@@ -1,12 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
+import { Subscription } from 'rxjs/internal/Subscription';
 import { Mecanico } from 'src/app/models/mecanico';
+import { NavigationService } from 'src/app/shared/services/navigation.service';
 import { MecanicoService } from '../mecanico.service';
 
 @Component({
   selector: 'app-list',
-  standalone: false,
   templateUrl: './list.component.html',
   styleUrls: ['./list.component.css']
 })
@@ -14,19 +15,25 @@ export class ListComponent implements OnInit {
   mecanicos: Array<Mecanico>;
   notFound: boolean;
   submitted: boolean;
-  displayedColumns: string[] = [
-    'nombre_completo',
-    'ci',
-    'especialidad',
-    'telefono',
-    'direccion',
-    'actions',
-  ];
+  displayedColumns: Array<string>;
   filterSearch: Mecanico;
   formSearch: FormGroup;
   showSearch: boolean;
+  subscription: Subscription;
 
-  constructor(public modelService: MecanicoService, private title: Title) {
+  constructor(
+    public modelService: MecanicoService,
+    private title: Title,
+    private navigationService: NavigationService) {
+    this.displayedColumns = [
+      'nombre_completo',
+      'ci',
+      'especialidad',
+      'telefono',
+      'direccion',
+      'actions',
+    ];
+    this.navigationService.setBack('/');
     this.title.setTitle('Mecanicos');
     this.mecanicos = [];
     this.notFound = false;
@@ -37,6 +44,7 @@ export class ListComponent implements OnInit {
       ci: new FormControl(this.filterSearch.ci, []),
     });
     this.showSearch = false;
+    this.subscription = new Subscription();
   }
 
   ngOnInit() {
@@ -46,11 +54,13 @@ export class ListComponent implements OnInit {
   list(reload = false) {
     this.submitted = true;
     this.notFound = false;
-    this.modelService.all(this.formSearch.value, reload).subscribe(data => {
-      this.submitted = false;
-      this.mecanicos = data.data;
-      this.notFound = true;
-    });
+    this.subscription.add(
+      this.modelService.all(this.formSearch.value, reload).subscribe(data => {
+        this.submitted = false;
+        this.mecanicos = data.data;
+        this.notFound = true;
+      })
+    );
   }
 
   pagination(event: any) {

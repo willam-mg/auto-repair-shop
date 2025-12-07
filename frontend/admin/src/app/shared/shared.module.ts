@@ -26,9 +26,9 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
     // CommonModule,
     // PageNotFoundComponent,
   ],
-  // entryComponents: [
-  //   AlertComponent
-  // ]
+  entryComponents: [
+    AlertComponent
+  ]
   // entryComponents:[
   //   PageNotFoundComponent
   // ]

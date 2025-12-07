@@ -1,11 +1,10 @@
 import { HttpHeaders, HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { of, throwError } from 'rxjs';
-import { tap, catchError } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
+import { Observable, of, throwError } from 'rxjs';
+import { tap, catchError, map } from 'rxjs/operators';
+import { environment } from 'src/environments/environment';
 import { Accesorio } from '../models/accesorio';
 import { Page } from '../shared/page';
-import { User } from '@app/models/user';
 
 
 const httpHeaders = {
@@ -20,9 +19,13 @@ const path = environment.apiConfig.path;
 })
 export class AccesorioService {
   accesorios: any;
+  todosAccesorios: Array<Accesorio>;
   page: Page;
+  headers: HttpHeaders;
   constructor(private http: HttpClient) {
     this.page = new Page();
+    this.todosAccesorios = [];
+    this.headers = new HttpHeaders(environment.apiConfig.headers);
   }
 
   public getLocalItem(id: number) {
@@ -30,14 +33,14 @@ export class AccesorioService {
     if (!this.accesorios) {
       return model;
     }
-    model = this.accesorios.data.find((item: any) => {
+    model = this.accesorios.data.find((item: Accesorio) => {
       return item.id === id;
     });
     return model;
   }
 
-  public create(user: any) {
-    return this.http.post(path + '/accesorio/create', user, httpHeaders)
+  public create(accesorio: Accesorio) {
+    return this.http.post(path + '/accesorio/create', accesorio, httpHeaders)
       .pipe(
         tap((data: any) => {
           return of(data);
@@ -73,6 +76,32 @@ export class AccesorioService {
     );
   }
 
+  public todos(reload = false): Observable<Accesorio[]> {
+    // if (this.todosAccesorios.length && reload === false) {
+    //   console.log('retornando lo que ya existe');
+    //   return of(this.todosAccesorios);
+    // }
+
+    return this.http.get<Accesorio[]>(path + '/accesorio/todos', { headers: this.headers });
+      // .pipe(
+      //   map( (res: any) => 
+      //     res.map( (data) => {
+      //       return {
+      //         id: data.id
+      //       };
+      //     })
+      //   )
+      // );
+  }
+  // return this.http.get(path + '/accesorio/todos', {
+  //   headers: new HttpHeaders(environment.apiConfig.headers)
+  // }).pipe(
+  //   tap((data: any) => {
+  //     this.todosAccesorios = data;
+  //     return of(data);
+  //   })
+  // );
+
   public show(id: number) {
     return this.http.get(path + '/accesorio/show/' + id, httpHeaders)
       .pipe(
@@ -85,8 +114,8 @@ export class AccesorioService {
       );
   }
 
-  public update(id: number, user: User) {
-    return this.http.put(path + '/accesorio/update/' + id, user, httpHeaders)
+  public update(id:number, acesorio: Accesorio) {
+    return this.http.put(path + '/accesorio/update/' + id, acesorio, httpHeaders)
       .pipe(
         tap((data: any) => {
           return of(data);
@@ -97,7 +126,7 @@ export class AccesorioService {
       );
   }
 
-  public delete(id: number) {
+  public delete(id:number) {
     return this.http.delete(path + '/accesorio/delete/' + id, httpHeaders)
       .pipe(
         tap((data: any) => {
@@ -109,7 +138,7 @@ export class AccesorioService {
       );
   }
 
-  public restore(id: number) {
+  public restore(id:number) {
     return this.http.delete(path + '/accesorio/restore/' + id, httpHeaders)
       .pipe(
         tap((data: any) => {

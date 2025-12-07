@@ -2,17 +2,16 @@ import { Component, OnInit } from '@angular/core';
 import { LoginService } from "../login.service";
 import { User } from "../../models/user";
 import { Router } from '@angular/router';
+import { environment } from 'src/environments/environment';
 // import { HttpEventType } from '@angular/common/http';
-// import { DataService } from 'src/app/data.service';
+import { DataService } from 'src/app/data.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { Location } from '@angular/common';
-// import { async } from '@angular/core/testing';
-import { environment } from '../../../environments/environment';
+import { async } from '@angular/core/testing';
 
 @Component({
   selector: 'app-login',
-  standalone: false,
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
 })
@@ -81,7 +80,7 @@ export class LoginComponent implements OnInit {
     }
   }
 
-  showPassword(input: any){
+  showPassword(input){
     if (input.type == 'password'){
       input.type = 'text';
       this.passwordIcon = 'visibility_off';

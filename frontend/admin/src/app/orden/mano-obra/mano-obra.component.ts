@@ -1,117 +1,84 @@
-import { Component, OnInit } from '@angular/core';
-import { FormGroup, FormControl } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
-import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, Router } from '@angular/router';
-import { DetalleManoObra } from 'src/app/models/detalle-mano-obra';
+import { Component, Inject, OnInit } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { DataService } from 'src/app/data.service';
+import { LoginService } from 'src/app/login/login.service';
 import { Orden } from 'src/app/models/orden';
+import { User } from 'src/app/models/user';
+import { AlertComponent } from 'src/app/shared/alert/alert.component';
 import { OrdenService } from '../orden.service';
-import { OrderStatus } from '@app/shared/enums/order.status.enum';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-mano-obra',
-  standalone: false,
   templateUrl: './mano-obra.component.html',
   styleUrls: ['./mano-obra.component.css']
 })
 export class ManoObraComponent implements OnInit {
-  id: any;
-  model!: Orden;
-  submitted: boolean;
-  repuestoSelctd!: string;
-  // repuestos: Array<Repuesto>;
-  descripcion!: string;
-  precio!: number;
-  detalleManoObra!: Array<DetalleManoObra>;
+  model: Orden;
+  submitted: boolean = false;
+  descripcion: string = '';
+  precio?: number;
+  userData: User;
+  isUpdate: boolean;
+  id?: number;
   formModel: FormGroup;
-  displayedColumns: string[] = [
-    'nombre',
-    'precio',
-    'actions',
-  ];
 
   constructor(
-    private route: ActivatedRoute,
     private modelService: OrdenService,
+    public dialogRef: MatDialogRef<ManoObraComponent>,
     public dialog: MatDialog,
-    private router: Router,
-    private title: Title) {
+    public dataService: DataService,
+    public loginService: LoginService,
+    @Inject(MAT_DIALOG_DATA) public data: any) {
+    this.userData = this.loginService.getUser()!;
+    this.model = data.model;
+    this.userData = data.userData;
+    this.isUpdate = data.isUpdate;
     this.formModel = new FormGroup({
-      detalle: new FormControl(),
-      precio: new FormControl(),
+      descripcion: new FormControl('', [
+        Validators.required,
+        Validators.maxLength(500)
+      ]),
+      precio: new FormControl(null),
     });
-    // this.repuestoSelctd = new Repuesto();
-    this.submitted = false;
-  }
-
-  ngOnInit() {
-    this.model = new Orden();
-    this.route.queryParams.subscribe((params: any) => {
-      this.id = params.id;
-      if (!this.id) {
-        this.router.navigate(['/ordenes']);
-      }
-    });
-    // this.repuestos = [];
-    this.title.setTitle('Mano de obra para ' + this.id);
-    this.detalleManoObra = [];
-    this.model = this.modelService.getLocalItem(this.id);
-    this.loadData();
-  }
-
-  loadData() {
-    this.modelService.show(this.id).subscribe(data => {
-      this.model = data;
-      // this.loadRepuestos();
-    });
-  }
-
-  // loadRepuestos() {
-  //   this.modelService.listRepuestos().subscribe(data => {
-  //     // this.repuestos = data.data;
-  //   });
-  // }
-
-  deleteRow() { }
-
-  agregarDetalle() {
-    try {
-      const existsone = this.detalleManoObra.some(element => element.descripcion === this.descripcion);
-      const existstwo = this.model.manosobra.some(element => element.descripcion === this.descripcion);
-      if (existsone || existstwo) {
-        throw new Error('el elemento ya existe');
-      }
-      // this.repuestoSelctd = this.repuestos.find(element => element.id === this.descripcion);
-      const objdetalle = new DetalleManoObra();
-      objdetalle.descripcion = this.descripcion;
-      objdetalle.precio = this.precio;
-      this.detalleManoObra.push(objdetalle);
-      this.model.manosobra.push(objdetalle);
-      console.log(this.detalleManoObra);
-    } catch (error) {
-      console.log(error);
+    if (data.manoObra){
+      this.id = data.manoObra.id;
+      this.formModel.controls['descripcion'].setValue(data.manoObra.descripcion);
+      this.formModel.controls['precio'].setValue(data.manoObra.precio);
     }
   }
 
+
+  closeDialog(reload = false) {
+    this.dialogRef.close(reload);
+  }
+
+  ngOnInit() {
+  }
+
   onSubmit() {
+    if (this.isUpdate) {
+      this.onUpdate();
+    } else {
+      this.onCreate();
+    }
+  }
+
+  onCreate() {
     try {
-      if (this.formModel.invalid) {
+      if (this.formModel.value.descripcion === '') {
         throw new Error('Entrada de datos invalido');
       }
       this.submitted = true;
       const sendBody = {
-        solicitud_trabajo_id: this.model.id,
-        detalle: this.detalleManoObra,
+        orden_id: this.model.id,
+        descripcion: this.formModel.value.descripcion,
+        precio: this.formModel.value.precio,
       };
       this.modelService.addManoObra(sendBody).subscribe(async () => {
         this.modelService.all(null, true).subscribe(() => {
           this.submitted = false;
-          this.router.navigate(['/ordenes/show'], {
-            queryParams:
-            {
-              id: this.model.id
-            }
-          });
+          this.closeDialog(true);
         });
       }, () => {
         this.submitted = false;
@@ -119,6 +86,49 @@ export class ManoObraComponent implements OnInit {
     } catch (error) {
       console.log(error);
     }
+  }
+
+  onUpdate() {
+    try {
+      if (this.formModel.value.descripcion === '') {
+        throw new Error('Entrada de datos invalido');
+      }
+      this.submitted = true;
+      const sendBody = {
+        orden_id: this.model.id,
+        descripcion: this.formModel.value.descripcion,
+        precio: this.formModel.value.precio,
+      };
+      this.modelService.editManoObra(this.id, sendBody).subscribe(async () => {
+        this.modelService.all(null, true).subscribe(() => {
+          this.submitted = false;
+          this.closeDialog(true);
+        });
+      }, () => {
+        this.submitted = false;
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  }
+
+  onDelete() {
+    this.dialog.open(AlertComponent, {
+      width: '250px',
+      data: {
+        confirm: true,
+        message: 'Esta seguro de eliminar este registro ?',
+        title: 'eliminar',
+      }
+    }).afterClosed().subscribe(res => {
+      if (res) {
+        this.modelService.deleteManoObra(this.id).subscribe(data => {
+          this.submitted = false;
+          this.closeDialog(true);
+
+        });
+      }
+    });
   }
 
 

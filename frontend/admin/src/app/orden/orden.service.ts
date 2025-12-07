@@ -1,15 +1,19 @@
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { of, throwError } from 'rxjs';
-import { tap, catchError } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
+import { Observable, Observer, of, throwError } from 'rxjs';
+import { tap, catchError, shareReplay } from 'rxjs/operators';
+import { environment } from 'src/environments/environment';
+import { LaravelRequest } from '../models/laravel-request';
 import { Orden } from '../models/orden';
 import { Page } from '../shared/page';
+import { DetalleManoObra } from '@app/models/detalle-mano-obra';
+import { DetalleRepuesto } from '@app/models/detalle-repuesto';
 
 const httpHeaders = {
   headers: new HttpHeaders(environment.apiConfig.headers),
   reportProgress: true
-}
+};
+
 const path = environment.apiConfig.path;
 
 @Injectable({
@@ -17,25 +21,25 @@ const path = environment.apiConfig.path;
 })
 export class OrdenService {
 
-  medicos: any;
+  ordenes: any;
   page: Page;
   constructor(private http: HttpClient) {
     this.page = new Page();
   }
 
   public getLocalItem(id: number) {
-    let model = new Orden;
-    if (!this.medicos) {
+    let model = new Orden();
+    if (!this.ordenes) {
       return model;
     }
-    model = this.medicos.data.find((item: any) => {
+    model = this.ordenes.data.find((item: any) => {
       return item.id == id;
     });
     return model;
   }
 
-  public create(user: any) {
-    return this.http.post(path + '/orden/create', user, httpHeaders)
+  public create(order: Orden) {
+    return this.http.post(path + '/orden/create', order, httpHeaders)
       .pipe(
         tap((data: any) => {
           return of(data);
@@ -47,7 +51,7 @@ export class OrdenService {
   }
 
 
-  public detalleCreate(body: any) {
+  public detalleCreate(body: DetalleRepuesto) {
     return this.http.post(path + '/orden/detalle/create', body, httpHeaders)
       .pipe(
         tap((data: any) => {
@@ -58,8 +62,8 @@ export class OrdenService {
         }),
       );
   }
-  
-  public addManoObra(body: any) {
+
+  public addManoObra(body: DetalleManoObra) {
     return this.http.post(path + '/orden/detalle/manoobra', body, httpHeaders)
       .pipe(
         tap((data: any) => {
@@ -71,30 +75,75 @@ export class OrdenService {
       );
   }
 
-  public all(filterSearch = null, reload = false) {
-    if (this.medicos && reload == false) {
-      return of(this.medicos);
-    }
-    let params = new HttpParams();
-    params = params.append('page', this.page.index.toString());
-    params = params.append('per_page', this.page.size.toString());
-    params = params.append('filter', JSON.stringify(filterSearch));
-    // params = params.append('estado', 2);
+  public addRepuesto(detalleRepuesto: DetalleRepuesto) {
+    return this.http.post(path + '/orden/detalle/add-repuesto', detalleRepuesto, httpHeaders)
+      .pipe(
+        tap((data: any) => {
+          return of(data);
+        }),
+        catchError((err) => {
+          return throwError(err);
+        }),
+      );
+  }
 
-    return this.http.get(path + '/orden/all', {
+  public editManoObra(id: number, detalleManoObra: DetalleManoObra) {
+    return this.http.put(path + '/orden/detalle/editmanoobra/' + id, detalleManoObra, httpHeaders)
+      .pipe(
+        tap((data: any) => {
+          return of(data);
+        }),
+        catchError((err) => {
+          return throwError(err);
+        }),
+      );
+  }
+
+  public editRepuesto(id: number, detalleRespuesto: DetalleRepuesto) {
+    return this.http.put(path + '/orden/detalle/edit-repuesto/' + id, detalleRespuesto, httpHeaders)
+      .pipe(
+        tap((data: any) => {
+          return of(data);
+        }),
+        catchError((err) => {
+          return throwError(err);
+        }),
+      );
+  }
+
+  public all(filterSearch = null, reload = false, page: Page = new Page() ): Observable<Orden[]> {
+    if (this.ordenes && reload === false) {
+      return of(this.ordenes);
+    }
+    let myParams = new HttpParams();
+    myParams = myParams.append('page', page.index.toString());
+    myParams = myParams.append('per_page', page.size.toString());
+    myParams = myParams.append('filter', JSON.stringify(filterSearch));
+
+    // return this.http.get<LaravelRequest>(path + '/orden/all', {
+    //   headers: new HttpHeaders(environment.apiConfig.headers),
+    //   reportProgress: true,
+    //   params: myParams
+    // }).pipe(
+    //   tap((data: LaravelRequest) => {
+    //     this.ordenes = data;
+    //     this.page.setValues(data.current_page, data.total, data.per_page);
+    //     // return of(data);
+    //   })
+    // );
+    return this.http.get<Orden[]>(path + '/orden/all', {
       headers: new HttpHeaders(environment.apiConfig.headers),
       reportProgress: true,
-      params: params
-    }).pipe(
-      tap((data: any) => {
-        this.medicos = data;
-        this.page.setValues(data.current_page, data.total, data.per_page);
-        return of(data);
-      }),
-      catchError((err) => {
-        return throwError(err);
-      }),
-    );
+      params: myParams
+    });
+  }
+
+  public getMarcas(): Observable<any[]> {
+    return this.http.get<any[]>('/assets/json/marcas.json');
+  }
+
+  public getModelos(): Observable<any[]> {
+    return this.http.get<any[]>('/assets/json/modelos.json');
   }
 
   public listRepuestos() {
@@ -111,8 +160,12 @@ export class OrdenService {
     );
   }
 
-  public show(id: number) {
-    return this.http.get(path + '/orden/show/' + id, httpHeaders)
+  public show(id: number): Observable<Orden> {
+    return this.http.get<Orden>(path + '/orden/show/' + id, httpHeaders);
+  }
+
+  public delete(id: number) {
+    return this.http.delete(path + '/orden/delete/' + id, httpHeaders)
       .pipe(
         tap((data: any) => {
           return of(data);
@@ -123,8 +176,20 @@ export class OrdenService {
       );
   }
 
-  public delete(id: number) {
-    return this.http.delete(path + '/orden/delete/' + id, httpHeaders)
+  public deleteManoObra(id: number) {
+    return this.http.delete(path + '/orden/detalle/deletemanoobra/' + id, httpHeaders)
+      .pipe(
+        tap((data: any) => {
+          return of(data);
+        }),
+        catchError((err) => {
+          return throwError(err);
+        }),
+      );
+  }
+
+  public deleteRepuesto(id: number) {
+    return this.http.delete(path + '/orden/detalle/delete-repuesto/' + id, httpHeaders)
       .pipe(
         tap((data: any) => {
           return of(data);
@@ -147,26 +212,49 @@ export class OrdenService {
       );
   }
 
+  public restoreManoObra(id:number) {
+    return this.http.delete(path + '/orden/detalle/restoremanoobra/' + id, httpHeaders)
+      .pipe(
+        tap((data: any) => {
+          return of(data);
+        }),
+        catchError((err) => {
+          return throwError(err);
+        }),
+      );
+  }
+
+  public restoreRepuesto(id:number) {
+    return this.http.delete(path + '/orden/detalle/restore-repuesto/' + id, httpHeaders)
+      .pipe(
+        tap((data: any) => {
+          return of(data);
+        }),
+        catchError((err) => {
+          return throwError(err);
+        }),
+      );
+  }
+
 
 
 
   /**
-   * captura todos los tags tipo link 
-   * @param tagName 
+   * captura todos los tags tipo link
+   * @param tagName
    * @return string tag type style
    */
   private getTagsHtml(tagName: keyof HTMLElementTagNameMap): string {
     const htmlStr: string[] = [];
     const elements = document.getElementsByTagName(tagName);
-    for (let idx = 0; idx < elements.length; idx++) {
+    for (let idx: number = 0; idx < elements.length; idx++) {
       htmlStr.push(elements[idx].outerHTML);
     }
-
     return htmlStr.join('\r\n');
   }
 
-  public update(id: number, body: any) {
-    return this.http.put(path + '/orden/update/' + id, body, httpHeaders)
+  public update(id: number, orden: Orden) {
+    return this.http.put(path + '/orden/update/' + id, orden, httpHeaders)
       .pipe(
         tap((data: any) => {
           return of(data);
@@ -209,5 +297,24 @@ export class OrdenService {
       </html>`
     );
     popupWin!.document.close();
+  }
+
+  public getSimilares(id: number, page: Page = new Page() ): Observable<any[]> {
+    let myParams = new HttpParams();
+    myParams = myParams.append('page', page.index.toString());
+    myParams = myParams.append('per_page', page.size.toString());
+
+    return this.http.get(`${path}/orden/similares/${id}`, {
+      headers: new HttpHeaders(environment.apiConfig.headers),
+      reportProgress: true,
+      params: myParams
+    }).pipe(
+      tap((data: any) => {
+        return of(data);
+      }),
+      catchError((err) => {
+        return throwError(err);
+      }),
+    );
   }
 }

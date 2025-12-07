@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpHeaders, HttpClient, HttpParams } from '@angular/common/http';
-import { environment } from '../../environments/environment';
+import { environment } from 'src/environments/environment';
 import { tap, catchError } from 'rxjs/operators';
 import { of, throwError, Observable } from 'rxjs';
 import { Page } from '../shared/page';
@@ -28,7 +28,7 @@ export class UserService {
     if (!this.usuarios) {
       return user;
     }
-    user = this.usuarios.data.find((user: User)=>{
+    user = this.usuarios.data.find((user: any)=>{
       return user.id == id;
     });
     return user;
@@ -78,7 +78,7 @@ export class UserService {
       );
   }
 
-  public register(user: User): Observable<any> {
+  public register(user: any): Observable<any> {
     return this.http.post(path + '/admin/register', user, httpHeaders)
       .pipe(
         tap((data: any) => {
@@ -90,7 +90,7 @@ export class UserService {
       );
   }
   
-  public update(id: number, user: User): Observable<any> {
+  public update(id: number, user: any): Observable<any> {
     return this.http.put(path + '/admin/update/'+id, user, httpHeaders)
       .pipe(
         tap((data: any) => {
@@ -102,7 +102,7 @@ export class UserService {
       );
   }
 
-  public changePassword(id: number, user: User): Observable<any> {
+  public changePassword(id: number, user: any): Observable<any> {
     return this.http.patch(path + '/admin/update-password/'+id, user, httpHeaders)
       .pipe(
         tap((data: any) => {

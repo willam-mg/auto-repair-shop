@@ -1,9 +1,9 @@
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import * as moment from 'moment';
-import { of, throwError } from 'rxjs';
+import moment from 'moment';
+import { Observable, of, throwError } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
+import { environment } from 'src/environments/environment';
 import { Mecanico } from '../models/mecanico';
 import { Page } from '../shared/page';
 
@@ -28,13 +28,13 @@ export class MecanicoService {
     if (!this.medicos) {
       return model;
     }
-    model = this.medicos.data.find((item: any) => {
+    model = this.medicos.data.find((item) => {
       return item.id == id;
     });
     return model;
   }
 
-  public create(user: any) {
+  public create(user) {
     return this.http.post(path + '/mecanico/create', user, httpHeaders)
       .pipe(
         tap((data: any) => {
@@ -71,7 +71,23 @@ export class MecanicoService {
     );
   }
 
-  public show(id: number) {
+
+  public todos(): Observable<Mecanico[]> {
+    return this.http.get<Mecanico[]>(path + '/mecanico/todos', {
+      headers: new HttpHeaders(environment.apiConfig.headers)
+    });
+  }
+  // public todos(): Observable<Mecanico[]> {
+  //   return this.http.get(path + '/mecanico/todos', {
+  //     headers: new HttpHeaders(environment.apiConfig.headers)
+  //   }).pipe(
+  //     tap((data: any) => {
+  //       return of(data);
+  //     })
+  //   );
+  // }
+
+  public show(id) {
     return this.http.get(path + '/mecanico/show/' + id, httpHeaders)
       .pipe(
         tap((data: any) => {
@@ -83,7 +99,7 @@ export class MecanicoService {
       );
   }
 
-  public update(id: number, user: any) {
+  public update(id, user) {
     return this.http.put(path + '/mecanico/update/' + id, user, httpHeaders)
       .pipe(
         tap((data: any) => {
@@ -95,7 +111,7 @@ export class MecanicoService {
       );
   }
 
-  public delete(id: number) {
+  public delete(id) {
     return this.http.delete(path + '/mecanico/delete/' + id, httpHeaders)
       .pipe(
         tap((data: any) => {
@@ -107,7 +123,7 @@ export class MecanicoService {
       );
   }
 
-  public restore(id: number) {
+  public restore(id) {
     return this.http.delete(path + '/mecanico/restore/' + id, httpHeaders)
       .pipe(
         tap((data: any) => {

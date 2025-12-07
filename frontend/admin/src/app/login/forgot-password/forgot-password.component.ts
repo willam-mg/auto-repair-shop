@@ -8,15 +8,14 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-forgot-password',
-  standalone: false,
   templateUrl: './forgot-password.component.html',
   styleUrls: ['./forgot-password.component.css']
 })
 export class ForgotPasswordComponent implements OnInit {
-  user!: User;
+  user: User;
   formLogin: FormGroup;
   submitted: boolean;
-  passwordIcon!: string;
+  passwordIcon: string;
   
   constructor(
     private loginService: LoginService,

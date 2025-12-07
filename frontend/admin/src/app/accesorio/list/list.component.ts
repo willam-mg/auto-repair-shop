@@ -1,12 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormControl } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
+import { Accesorio } from 'src/app/models/accesorio';
 import { AccesorioService } from '../accesorio.service';
-import { Accesorio } from '../../models/accesorio';
 
 @Component({
   selector: 'app-list',
-  standalone: false,
   templateUrl: './list.component.html',
   styleUrls: ['./list.component.css']
 })
@@ -19,6 +18,7 @@ export class ListComponent implements OnInit {
   ];
   filterSearch: Accesorio;
   formSearch: FormGroup;
+  showSearch: boolean;
 
   constructor(public modelService: AccesorioService, private title: Title) {
     this.title.setTitle('Accesorios');
@@ -29,6 +29,7 @@ export class ListComponent implements OnInit {
     this.formSearch = new FormGroup({
       nombre: new FormControl(this.filterSearch.nombre, []),
     });
+    this.showSearch = false;
   }
 
   ngOnInit() {

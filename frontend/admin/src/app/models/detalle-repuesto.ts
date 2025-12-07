@@ -1,12 +1,13 @@
 import { Repuesto } from './repuesto';
 
 export class DetalleRepuesto {
-    id?: any;
-    orden_id!: number;
-    repuesto_id!: number;
-    precio!: number;
-    fecha!: string;
-    repuesto!: Repuesto;
+    id: any;
+    orden_id?: number;
+    repuesto?: string;
+    precio?: number;
+    fecha?: string;
+    cantidad?: number;
     constructor() {
+        this.id = null;
     }
 }

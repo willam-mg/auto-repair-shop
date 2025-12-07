@@ -4,7 +4,6 @@ import { MatDialogRef, MAT_DIALOG_DATA, MAT_DIALOG_DEFAULT_OPTIONS } from '@angu
 @Component({
   selector: 'app-alert',
   templateUrl: './alert.component.html',
-  standalone: false,
   styleUrls: ['./alert.component.css']
 })
 export class AlertComponent implements OnInit {
@@ -30,7 +29,7 @@ export class AlertComponent implements OnInit {
 
   loading(){
     let start:number = 0;
-    this.interval = setInterval((args: any) => { 
+    this.interval = setInterval((args) => { 
       start+=100;
       this.progressLoading = Math.round(start / this.time * 100);
       if (start === this.time){

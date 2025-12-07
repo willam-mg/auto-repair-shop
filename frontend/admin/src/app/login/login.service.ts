@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from "@angular/common/http";
+import { environment  } from "../../environments/environment";
 import { map, tap, catchError, retry } from 'rxjs/operators';
 import { throwError, of, Observable } from 'rxjs';
 import { User } from '../models/user';
-import { environment } from '../../environments/environment';
 
 const httpHeaders = {
   headers: new HttpHeaders(environment.apiConfig.headers),
@@ -27,7 +27,7 @@ export class LoginService {
    */
   // public login(email: string, password: string): Observable<any>{
   // public login(email: string, password: string){
-  public login(formLogin: any){
+  public login(formLogin: User){
     let body = {
       "email":formLogin.email,
       "password":formLogin.password
@@ -45,22 +45,22 @@ export class LoginService {
       );
   }
 
-  public getToken(): string | null {
-    return localStorage.getItem(environment.store.userToken);
+  public getToken(): string {
+    return localStorage.getItem(environment.store.userToken)!;
   }
 
-  public setFotoUser(foto: any){
-    let user = this.getUser();
-    user!.foto = foto;
+  public setFotoUser(foto: string){
+    let user = this.getUser()!;
+    user.foto = foto;
     localStorage.setItem(environment.store.userData, JSON.stringify(user))
   }
   
-  public setUser(data: any){
+  public setUser(data:User){
     localStorage.setItem(environment.store.userData, JSON.stringify(data))
   }
 
   public getUser(): User | null {
-    if( !localStorage.hasOwnProperty(environment.store.userData) ){
+    if( !localStorage.hasOwnProperty(environment.store.userData!) ){
       return null;
     }
     let user = JSON.parse(localStorage.getItem(environment.store.userData)!);

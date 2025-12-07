@@ -4,28 +4,27 @@
 
 export const environment = {
   production: false,
-  store:{
-    userId:'>=Ch5N',
-    userToken:'A26d>n',
-    userData:'Ft36d-n',
+  store: {
+    userId: '>=Ch5N',
+    userToken: 'A26d>n',
+    userData: 'Ft36d-n',
   },
-  apiConfig:{
+  apiConfig: {
     headers: {
       'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      // 'Cache-Control':'no-cache',
+      Accept: 'application/json',
+      'Cache-Control': 'no-cache',
       // 'Accept-Encoding':'gzip, deflate, br',
       // 'Connection':'keep-alive'
     },
-    headersFormData: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      'Accept': 'application/json',
-      // 'Cache-Control': 'no-cache',
-    },
-    path:'http://localhost:8000/api' //dev
-    // path:'http://192.168.1.7:9191/api' //local 1
-    // path:'http://192.168.0.18:9191/api' //local 2
-    // path:'https://api.vallemotors.salemtm.com/api' //depoyment
+    // headersFormData: {
+    //   'Content-Type': 'application/x-www-form-urlencoded',
+    //   'Accept': 'application/json',
+    //   // 'Cache-Control': 'no-cache',
+    // },
+    // path: 'http://apivallemotors.local/api' // production host
+    path: 'http://192.168.0.18:9191/api' // production host
+
   }
 };
 

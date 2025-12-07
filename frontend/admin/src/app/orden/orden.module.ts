@@ -7,6 +7,21 @@ import { CreateComponent } from './create/create.component';
 import { ShowComponent } from './show/show.component';
 import { ListComponent } from './list/list.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatCardModule,
+  MatToolbarModule,
+  MatSidenavModule,
+  MatListModule,
+  MatIconModule,
+  MatButtonModule,
+  MatMenuModule,
+  MatInputModule,
+  MatFormFieldModule,
+  MatTableModule,
+  MatPaginatorModule,
+  MatSnackBarModule,
+  MatTooltipModule,
+  MatDatepickerModule,
+  MatNativeDateModule } from '@angular/material';
 import { RouterModule } from '@angular/router';
 import { MatStepperModule } from '@angular/material/stepper';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -14,25 +29,28 @@ import { MatSelectModule } from '@angular/material/select';
 import { DetalleRepuestoComponent } from './detalle-repuesto/detalle-repuesto.component';
 import { ManoObraComponent } from './mano-obra/mano-obra.component';
 import { EditComponent } from './edit/edit.component';
-
-import { MatCardModule } from '@angular/material/card';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatListModule } from '@angular/material/list';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatInputModule } from '@angular/material/input';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatTableModule } from '@angular/material/table';
-import { MatPaginatorModule } from '@angular/material/paginator';
-import { MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
+import { AccesoriosComponent } from './shared/accesorios/accesorios.component';
+import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { ReporteEntradaComponent } from './reporte-entrada/reporte-entrada.component';
+import { ReporteSalidaComponent } from './reporte-salida/reporte-salida.component';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 
 @NgModule({
-  declarations: [MainComponent, CreateComponent, ShowComponent, ListComponent, DetalleRepuestoComponent, ManoObraComponent, EditComponent],
+  declarations: [
+    MainComponent,
+    CreateComponent,
+    ShowComponent,
+    ListComponent,
+    DetalleRepuestoComponent,
+    ManoObraComponent,
+    EditComponent,
+    AccesoriosComponent,
+    ReporteEntradaComponent,
+    ReporteSalidaComponent
+  ],
   imports: [
     CommonModule,
     OrdenRoutingModule,
@@ -56,7 +74,15 @@ import { MatNativeDateModule } from '@angular/material/core';
     MatNativeDateModule,
     MatStepperModule,
     MatCheckboxModule,
-    MatSelectModule
+    MatSelectModule,
+    MatBottomSheetModule,
+    MatDialogModule,
+    MatChipsModule,
+    MatProgressBarModule,
+    MatAutocompleteModule
+  ],
+  entryComponents: [
+    AccesoriosComponent
   ]
 })
 export class OrdenModule { }

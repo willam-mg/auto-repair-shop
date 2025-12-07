@@ -1,50 +1,59 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, AfterContentInit, OnDestroy, ChangeDetectionStrategy, ElementRef, ViewChild } from '@angular/core';
 import { FormGroup, FormControl } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
+import { Observable, Observer, Subscription } from 'rxjs';
+import { map, shareReplay, startWith, tap } from 'rxjs/operators';
 import { LoginService } from 'src/app/login/login.service';
+import { LaravelRequest } from 'src/app/models/laravel-request';
 import { Orden } from 'src/app/models/orden';
 import { User } from 'src/app/models/user';
+import { Page } from 'src/app/shared/page';
+import { NavigationService } from 'src/app/shared/services/navigation.service';
 import { OrdenService } from '../orden.service';
-import { OrderStatus } from '@app/shared/enums/order.status.enum';
-import { UserRole } from '@app/shared/enums/user.role.enum';
 
 @Component({
   selector: 'app-list',
-  standalone: false,
   templateUrl: './list.component.html',
-  styleUrls: ['./list.component.css']
+  styleUrls: ['./list.component.css'],
+  // changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ListComponent implements OnInit {
-  ordenes: Array<Orden>;
+export class ListComponent implements OnInit, OnDestroy {
+  @ViewChild('myButton') myButton?: ElementRef;
+
+  ordenes: Array<Orden> = [];
   notFound: boolean;
+  loading: boolean;
   submitted: boolean;
-  userRole = UserRole;
   displayedColumns: string[] = [
-    'nombre_completo',
+    'propietario',
     'vehiculo',
     'placa',
     'modelo',
     'color',
     'ano',
-    'tanque',
-    'solicitud',
-    'fecha_ingreso',
-    'fecha_salida',
-    'km_actual',
-    'proximo_cambio',
-    'pago',
-    'otros',
     'actions',
   ];
   filterSearch: Orden;
   formSearch: FormGroup;
   userData: User;
   showSearch: boolean;
+  subscription: Subscription;
+  page: Page;
+  listPropietario: Array<string> = [];
+  listPlaca: Array<string> = [];
+  listModelo: Array<string> = [];
+  propietarioOptions: Observable<string[]> = new Observable<string[]>;
+  placaOptions: Observable<string[]> = new Observable<string[]>;
+  modeloOptions: Observable<string[]> = new Observable<string[]>;
 
-  constructor(public modelService: OrdenService, private title: Title, public loginService:LoginService) {
+  constructor(
+    public modelService: OrdenService,
+    private title: Title,
+    public loginService: LoginService,
+    private navigationService: NavigationService) {
     this.userData = loginService.getUser()!;
     this.title.setTitle('Ordenes');
-    this.ordenes = [];
+    this.navigationService.setBack('/');
     this.notFound = false;
     this.submitted = false;
     this.filterSearch = new Orden();
@@ -53,28 +62,111 @@ export class ListComponent implements OnInit {
       placa: new FormControl(this.filterSearch.placa, []),
       modelo: new FormControl(this.filterSearch.modelo, []),
       color: new FormControl(this.filterSearch.color, []),
-      estado: new FormControl(this.filterSearch.estado, []),
+      estado: new FormControl(this.filterSearch.estado),
     });
     this.showSearch = false;
+    this.loading = false;
+    this.subscription = new Subscription();
+    this.page = new Page();
   }
 
   ngOnInit() {
+    this.listAll();
     this.list();
+  }
+
+  ngOnDestroy() {
+    this.subscription.unsubscribe();
+  }
+
+  initObserversAutoComplete() {
+    this.propietarioOptions = this.formSearch.controls['propietario'].valueChanges
+      .pipe(
+        startWith(''),
+        map(value => this.myfilter(this.listPropietario, value))
+      );
+    this.placaOptions = this.formSearch.controls['placa'].valueChanges
+      .pipe(
+        startWith(''),
+        map(value => this.myfilter(this.listPlaca, String(value)))
+      );
+    this.modeloOptions = this.formSearch.controls['modelo'].valueChanges
+      .pipe(
+        startWith(''),
+        map(value => this.myfilter(this.listModelo, String(value)))
+      );
+  }
+
+  private myfilter(list: Array<string>, value: string): string[] {
+    const filterValue = value.toLowerCase();
+    return list.filter(option => option.toLowerCase().includes(filterValue));
+  }
+
+  listAll() {
+    this.submitted = true;
+    this.loading = true;
+    this.notFound = false;
+    this.subscription.add(
+      this.modelService.all(this.formSearch.value, false)
+        .pipe(
+          map((data: any) => {
+            this.page.setValues(data.current_page, data.total, data.per_page);
+            return data.data;
+          }),
+          shareReplay(1)
+        ).subscribe(data => {
+          this.listPropietario = data.map((x:any) => x.propietario).filter((value: any, index: any, self: any) => {
+            return self.indexOf(value) === index;
+          });
+          this.listPlaca = data.map((x:any) => x.placa.toUpperCase()).filter((value: any, index: any, self: any) => {
+            return self.indexOf(value) === index;
+          });
+          this.listModelo = data.map((x:any) => x.modelo.toUpperCase()).filter((value: any, index: any, self: any) => {
+            return self.indexOf(value) === index;
+          });
+          this.initObserversAutoComplete();
+        })
+    );
   }
 
   list(reload = false) {
     this.submitted = true;
+    this.loading = true;
     this.notFound = false;
-    this.modelService.all(this.formSearch.value, reload).subscribe(data => {
-      this.submitted = false;
-      this.ordenes = data.data;
-      this.notFound = true;
-    });
+    this.subscription.add(
+      this.modelService.all(this.formSearch.value, reload, this.page)
+      .pipe(
+        map((data: any) => {
+          this.page.setValues(data.current_page, data.total, data.per_page);
+          return data.data;
+        }),
+        shareReplay(1)
+      ).subscribe(data => {
+        this.ordenes = data;
+        this.submitted = false;
+        this.notFound = true;
+        this.loading = false;
+        this.showSearch = false;
+      })
+    );
   }
 
   pagination(event: any) {
-    this.modelService.page.setValues((event.pageIndex + 1), event.length, event.pageSize);
+    this.page.setValues((event.pageIndex + 1), event.length, event.pageSize);
+    console.log('page in pagination', this.page);
+    // this.modelService.page.setValues((event.pageIndex + 1), event.length, event.pageSize);
     this.list(true);
+  }
+
+  showPanelSearch() {
+    if (this.showSearch) {
+      this.showSearch = false;
+    } else {
+      this.showSearch = true;
+      setTimeout(() => {
+        this.myButton!.nativeElement.focus();
+      }, 0);
+    }
   }
 
 }

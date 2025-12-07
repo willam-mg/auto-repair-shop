@@ -1,21 +1,22 @@
 import { Component, OnInit } from '@angular/core';
+import { User } from 'src/app/models/user';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UserService } from '../user.service';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { LoginService } from 'src/app/login/login.service';
 import { Location } from '@angular/common';
-import { User } from '../../models/user';
-import { LoginService } from '../../login/login.service';
+import { Title } from '@angular/platform-browser';
+import { NavigationService } from 'src/app/shared/services/navigation.service';
 
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.component.html',
-  styleUrls: ['./profile.component.css'],
-  standalone: false,
+  styleUrls: ['./profile.component.css']
 })
 export class ProfileComponent implements OnInit {
   idUser: any;
-  user!: User;
+  user: User;
   submitted:boolean;
 
   constructor(
@@ -25,9 +26,12 @@ export class ProfileComponent implements OnInit {
     public dialog: MatDialog,
     private router: Router,
     private _snackBar: MatSnackBar,
-    public location:Location) {
+    public location:Location,
+    private title: Title,
+    private navigationService: NavigationService) {
     this.submitted = false;
-    this.user = new User;
+    this.title.setTitle('Mi perfil');
+    this.navigationService.setBack('/');
   }
 
   openSnackBar(message: string, action: string) {
@@ -39,7 +43,7 @@ export class ProfileComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.user = this.loginService.getUser()!;
+    this.user = this.loginService.getUser();
   }
 
   goBack(){

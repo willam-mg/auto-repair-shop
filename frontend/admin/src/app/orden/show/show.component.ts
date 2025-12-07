@@ -1,60 +1,121 @@
-import { Component, OnInit } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Observable, Observer, Subscription } from 'rxjs';
+import { map, shareReplay } from 'rxjs/operators';
+import { AccesorioService } from 'src/app/accesorio/accesorio.service';
 import { DataService } from 'src/app/data.service';
+import { LoginService } from 'src/app/login/login.service';
+import { Accesorio } from 'src/app/models/accesorio';
 import { DetalleRepuesto } from 'src/app/models/detalle-repuesto';
 import { Orden } from 'src/app/models/orden';
 import { Repuesto } from 'src/app/models/repuesto';
+import { User } from 'src/app/models/user';
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
+import { Page } from 'src/app/shared/page';
+import { NavigationService } from 'src/app/shared/services/navigation.service';
+import { DetalleRepuestoComponent } from '../detalle-repuesto/detalle-repuesto.component';
+import { ManoObraComponent } from '../mano-obra/mano-obra.component';
 import { OrdenService } from '../orden.service';
-import { OrderStatus } from '@app/shared/enums/order.status.enum';
+import { OrdenRoutingModule } from '../orden-routing.module';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-show',
-  standalone: false,
   templateUrl: './show.component.html',
   styleUrls: ['./show.component.css']
 })
-export class ShowComponent implements OnInit {
-
-  id: any;
-  model!: Orden;
+export class ShowComponent implements OnInit, OnDestroy {
+  id?: number;
+  model: Orden;
   repuestos: Array<DetalleRepuesto>;
   totalRepuestos: number;
+  totalManoObra: number;
+  accesorios: Array<Accesorio> = [];
+  groupAccesorios: Array<Array<Accesorio>>;
+  userData: User;
+  modelSubscribe?: Subscription;
+  subscription: Subscription;
+  loading: boolean;
+  showImage: boolean;
+  similares: Array<any>;
+  page: Page;
 
-  constructor(private route: ActivatedRoute,
-              private modelService: OrdenService,
-              public dialog: MatDialog,
-              private router: Router,
-              private dataService: DataService,
-              private title: Title) {
-      this.repuestos = [];
-      this.totalRepuestos = 0;
+  constructor(
+    private route: ActivatedRoute,
+    private modelService: OrdenService,
+    public dialog: MatDialog,
+    private router: Router,
+    private dataService: DataService,
+    private title: Title,
+    private navigationService: NavigationService,
+    private accesoriosService: AccesorioService,
+    private loginService: LoginService) {
+    this.navigationService.setBack('/ordenes');
+    this.repuestos = [];
+    this.totalRepuestos = 0;
+    this.totalManoObra = 0;
+    this.groupAccesorios = [];
+    this.userData = this.loginService.getUser()!;
+    this.model = new Orden();
+    this.model.foto = '/assets/img/no-image-user.svg';
+    this.subscription = new Subscription();
+    this.loading = false;
+    this.showImage = true;
+    this.page = new Page();
+    this.similares = [];
   }
 
   ngOnInit() {
-    this.model = new Orden;
-    this.route.queryParams.subscribe((params: any) => {
-      this.id = params.id;
-      if (!this.id) {
-        this.router.navigate(['/ordenes']);
-      }
-    });
-    this.title.setTitle('Orden ' + this.id);
-    this.model = this.modelService.getLocalItem(this.id);
-    this.loadData();
+    this.loading = true;
+    this.subscription.add(
+      this.route.queryParams.subscribe((params: any) => {
+        this.title.setTitle('Orden ' + params.id);
+        this.loadData(params.id);
+      })
+    );
   }
 
-  loadData() {
-    this.modelService.show(this.id).subscribe(data => {
-      console.log(data);
-      this.model = data;
-      this.repuestos = this.model.repuestos;
-      this.repuestos.forEach(element => {
-        this.totalRepuestos += element.precio;
-      });
-    });
+  ngOnDestroy() {
+    this.subscription.unsubscribe();
+  }
+
+  loadData(id: number) {
+    this.subscription.add(
+      this.modelService.show(id).subscribe(response => {
+        this.model = response;
+        this.getAccesorios();
+      })
+    );
+  }
+
+
+  getAccesorios() {
+    this.subscription.add(
+      this.accesoriosService.todos()
+      .pipe(
+        map( (res: Array<Accesorio>) =>
+          res.map( data => {
+            return {
+              id: data.id,
+              nombre: data.nombre,
+              checked: this.model.estadoVehiculo.some(item => item.accesorio_id == data.id)
+            };
+          })
+        )
+      )
+      .subscribe((dataAccesorios) => {
+        this.groupAccesorios = [];
+        this.accesorios = dataAccesorios;
+        if (this.accesorios.length >= 14 ) {
+          this.groupAccesorios.push( this.accesorios.slice(0, 3) );
+          this.groupAccesorios.push( this.accesorios.slice(4, 7) );
+          this.groupAccesorios.push( this.accesorios.slice(8, 11) );
+          this.groupAccesorios.push( this.accesorios.slice(12, this.accesorios.length) );
+        }
+        this.loading = false;
+      })
+    );
   }
 
   elminar() {
@@ -68,18 +129,6 @@ export class ShowComponent implements OnInit {
     }).afterClosed().subscribe(res => {
       if (res) {
         this.modelService.delete(this.model.id).subscribe(data => {
-          this.dataService.openSnackBar(data.message, 'Deshacer').onAction().subscribe(() => {
-            this.modelService.restore(data.id).subscribe(data => {
-              this.dataService.openSnackBar(data.message, 'cerrar');
-              this.router.navigate(['/ordenes/show'], {
-                queryParams:
-                {
-                  id: data.id
-                }
-              });
-            });
-          });
-
           this.modelService.all(null, true).subscribe(() => {
             this.router.navigate(['/ordenes']);
           });
@@ -96,4 +145,50 @@ export class ShowComponent implements OnInit {
     this.modelService.printInWindow('reporte2');
   }
 
+  addManoObra(myManoObra = 0, idUpdate = false) {
+    this.dialog.open(ManoObraComponent, {
+      data: {
+        model: this.model,
+        userData: this.userData,
+        isUpdate: idUpdate,
+        manoObra: myManoObra
+      },
+      disableClose: true
+    }).afterClosed().subscribe(res => {
+      if (res) {
+        this.loadData(this.model.id);
+      }
+    });
+  }
+
+  addRepuesto(myRepuesto = 0, idUpdate = false) {
+    this.dialog.open(DetalleRepuestoComponent, {
+      data: {
+        model: this.model,
+        userData: this.userData,
+        isUpdate: idUpdate,
+        repuesto: myRepuesto,
+      },
+      disableClose: false
+    }).afterClosed().subscribe(res => {
+      if (res) {
+        this.loadData(this.model.id);
+      }
+    });
+  }
+
+  getSimilares(id: number) {
+    this.subscription.add(
+      this.modelService.getSimilares(id, this.page).pipe(
+        map((data: any) => {
+          return data.data;
+        }),
+        shareReplay(1)
+      ).subscribe(response => {
+        this.similares = response;
+        console.log('smilares', this.similares);
+        // this.getAccesorios();
+      })
+    );
+  }
 }

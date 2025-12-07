@@ -3,7 +3,6 @@ import { DataService } from 'src/app/data.service';
 
 @Component({
   selector: 'app-login-layout',
-  standalone: false,
   templateUrl: './login-layout.component.html',
   styleUrls: ['./login-layout.component.css']
 })

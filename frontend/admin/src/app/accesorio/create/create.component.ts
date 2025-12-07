@@ -7,7 +7,6 @@ import { AccesorioService } from '../accesorio.service';
 
 @Component({
   selector: 'app-create',
-  standalone: false,
   templateUrl: './create.component.html',
   styleUrls: ['./create.component.css']
 })
@@ -16,8 +15,8 @@ export class CreateComponent implements OnInit {
   model: Accesorio;
   submitted: boolean;
   formModel: FormGroup;
-  passwordIcon!: string;
-  passwordConfirmationIcon!: string;
+  passwordIcon?: string;
+  passwordConfirmationIcon?: string;
 
   constructor(private modelService: AccesorioService, private router: Router, private title: Title) {
     this.title.setTitle('Nuevo repuesto');
