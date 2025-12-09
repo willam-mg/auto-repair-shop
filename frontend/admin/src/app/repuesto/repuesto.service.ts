@@ -5,6 +5,7 @@ import { tap, catchError } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import { Mecanico } from '../models/mecanico';
 import { Page } from '../shared/page';
+import { DetalleRepuesto } from '@app/models/detalle-repuesto';
 
 const httpHeaders = {
   headers: new HttpHeaders(environment.apiConfig.headers),
@@ -27,14 +28,14 @@ export class RepuestoService {
     if (!this.repuestos) {
       return model;
     }
-    model = this.repuestos.data.find((item) => {
+    model = this.repuestos.data.find((item: any) => {
       return item.id == id;
     });
     return model;
   }
 
-  public create(user) {
-    return this.http.post(path + '/repuesto/create', user, httpHeaders)
+  public create(respuesto: DetalleRepuesto) {
+    return this.http.post(path + '/repuesto/create', respuesto, httpHeaders)
       .pipe(
         tap((data: any) => {
           return of(data);
@@ -70,7 +71,7 @@ export class RepuestoService {
     );
   }
 
-  public show(id) {
+  public show(id: number) {
     return this.http.get(path + '/repuesto/show/' + id, httpHeaders)
       .pipe(
         tap((data: any) => {
@@ -82,8 +83,8 @@ export class RepuestoService {
       );
   }
 
-  public update(id, user) {
-    return this.http.put(path + '/repuesto/update/' + id, user, httpHeaders)
+  public update(id: number, detalleRepuesto: DetalleRepuesto) {
+    return this.http.put(path + '/repuesto/update/' + id, detalleRepuesto, httpHeaders)
       .pipe(
         tap((data: any) => {
           return of(data);
@@ -94,7 +95,7 @@ export class RepuestoService {
       );
   }
 
-  public delete(id) {
+  public delete(id: number) {
     return this.http.delete(path + '/repuesto/delete/' + id, httpHeaders)
       .pipe(
         tap((data: any) => {
@@ -106,7 +107,7 @@ export class RepuestoService {
       );
   }
 
-  public restore(id) {
+  public restore(id: number) {
     return this.http.delete(path + '/repuesto/restore/' + id, httpHeaders)
       .pipe(
         tap((data: any) => {

@@ -11,6 +11,7 @@ import { finalize } from 'rxjs/operators';
 @Component({
   selector: 'app-create',
   templateUrl: './create.component.html',
+  standalone: false,
   styleUrls: ['./create.component.css']
 })
 export class CreateComponent implements OnInit, OnDestroy {
@@ -58,7 +59,7 @@ export class CreateComponent implements OnInit, OnDestroy {
     this.subscription.unsubscribe();
   }
 
-  onFileChange(event) {
+  onFileChange(event: any) {
     const reader = new FileReader();
     if (event.target.files && event.target.files.length) {
       const [file] = event.target.files;
@@ -111,7 +112,7 @@ export class CreateComponent implements OnInit, OnDestroy {
     );
   }
 
-  showPassword(input, confirm = false) {
+  showPassword(input: any, confirm = false) {
     if (input.type === 'password') {
       input.type = 'text';
       if (!confirm) {

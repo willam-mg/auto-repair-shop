@@ -5,6 +5,7 @@ import { Orden } from 'src/app/models/orden';
 @Component({
   selector: 'app-reporte-proforma',
   templateUrl: './reporte-proforma.component.html',
+  standalone: false,
   styleUrls: ['./reporte-proforma.component.css']
 })
 export class ReporteProformaComponent implements OnInit {

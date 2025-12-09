@@ -8,6 +8,7 @@ import { NavigationService } from 'src/app/shared/services/navigation.service';
 @Component({
   selector: 'app-list',
   templateUrl: './list.component.html',
+  standalone: false,
   styleUrls: ['./list.component.css']
 })
 export class ListComponent implements OnInit {
@@ -20,7 +21,7 @@ export class ListComponent implements OnInit {
     'actions',
   ];
   filterSearch: Repuesto;
-  formSearch: FormGroup;
+  formSearch!: FormGroup;
   showSearch:boolean;
 
   constructor(
@@ -33,13 +34,13 @@ export class ListComponent implements OnInit {
     this.notFound = false;
     this.submitted = false;
     this.filterSearch = new Repuesto();
+    this.showSearch = false;
+  }
+  
+  ngOnInit() {
     this.formSearch = new FormGroup({
       nombre: new FormControl(this.filterSearch.nombre, []),
     });
-    this.showSearch = false;
-  }
-
-  ngOnInit() {
     this.list();
   }
 
@@ -53,7 +54,7 @@ export class ListComponent implements OnInit {
     });
   }
 
-  pagination(event) {
+  pagination(event: any) {
     this.modelService.page.setValues((event.pageIndex + 1), event.length, event.pageSize);
     this.list(true);
   }

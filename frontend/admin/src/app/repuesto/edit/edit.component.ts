@@ -1,23 +1,24 @@
 import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
-import { MatDialog } from '@angular/material';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Repuesto } from 'src/app/models/repuesto';
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
 import { NavigationService } from 'src/app/shared/services/navigation.service';
 import { RepuestoService } from '../repuesto.service';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-edit',
   templateUrl: './edit.component.html',
+  standalone: false,
   styleUrls: ['./edit.component.css']
 })
 export class EditComponent implements OnInit {
-  model: Repuesto;
+  model: Repuesto = new Repuesto;
   id: any;
-  submitted: boolean;
-  formModel: FormGroup;
+  submitted: boolean = false;
+  formModel!: FormGroup;
 
   constructor(
     private route: ActivatedRoute,
@@ -31,13 +32,13 @@ export class EditComponent implements OnInit {
 
   ngOnInit() {
     this.model = new Repuesto();
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.subscribe((params: any) => {
       this.id = params.id;
       if (!this.id) {
         this.router.navigate(['/mecanicos']);
       }
     });
-    this.title.setTitle('Repuesto ' + this. id);
+    this.title.setTitle('Repuesto ' + this.id);
     this.formModel = new FormGroup({
       nombre: new FormControl(this.model.nombre, [
         Validators.required,
@@ -57,7 +58,7 @@ export class EditComponent implements OnInit {
   loadData() {
     this.modelService.show(this.id).subscribe(data => {
       this.model = data;
-      this.formModel.setValue({
+      this.formModel.patchValue({
         nombre: this.model.nombre,
         precio: this.model.precio,
         cantidad: this.model.cantidad,
@@ -74,7 +75,7 @@ export class EditComponent implements OnInit {
         message: 'Modificar registro ?',
         title: '',
       }
-    }).afterClosed().subscribe(res => {
+    }).afterClosed().subscribe((res:any) => {
       if (res) {
         try {
           if (this.formModel.invalid) {

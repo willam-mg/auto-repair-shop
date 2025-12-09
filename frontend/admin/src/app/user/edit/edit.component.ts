@@ -11,12 +11,13 @@ import { Subscription } from 'rxjs/internal/Subscription';
 @Component({
   selector: 'app-edit',
   templateUrl: './edit.component.html',
+  standalone: false,
   styleUrls: ['./edit.component.css']
 })
 export class EditComponent implements OnInit, OnDestroy {
-  user: User;
-  idUser: number;
-  submitted: boolean;
+  user: User = new User();
+  idUser!: number;
+  submitted: boolean = false;
   formUser: FormGroup;
   userData: User;
   subscription: Subscription;
@@ -29,7 +30,7 @@ export class EditComponent implements OnInit, OnDestroy {
     private navigationService: NavigationService,
     private title: Title) {
     this.user = new User();
-    this.userData = this.loginService.getUser();
+    this.userData = this.loginService.getUser()!;
     this.subscription = new Subscription();
     this.formUser = new FormGroup({
       nombre_completo: new FormControl(this.user.nombre_completo, [
@@ -46,7 +47,7 @@ export class EditComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.subscription.add(
-      this.route.queryParams.subscribe(params => {
+      this.route.queryParams.subscribe((params: any) => {
         this.idUser = params.id;
         this.title.setTitle('Modificar usuario ' + this.idUser);
         if (this.userData.type === 1) {
@@ -76,7 +77,7 @@ export class EditComponent implements OnInit, OnDestroy {
     );
   }
 
-  onFileChange(event) {
+  onFileChange(event: any) {
     const reader = new FileReader();
     if (event.target.files && event.target.files.length) {
       const [file] = event.target.files;
@@ -99,7 +100,7 @@ export class EditComponent implements OnInit, OnDestroy {
       this.subscription.add(
         this.userService.update(this.user.id, this.formUser.value).subscribe(async data => {
           this.user = data;
-          if (this.loginService.getUser().id === this.user.id) {
+          if (this.loginService.getUser()!.id === this.user.id) {
             this.loginService.setFotoUser(this.user.foto);
           }
           this.getAll();

@@ -7,10 +7,12 @@ import { User } from 'src/app/models/user';
 import { AlertComponent } from 'src/app/shared/alert/alert.component';
 import { OrdenService } from '../orden.service';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { DetalleManoObra } from '@app/models/detalle-mano-obra';
 
 @Component({
   selector: 'app-mano-obra',
   templateUrl: './mano-obra.component.html',
+  standalone: false,
   styleUrls: ['./mano-obra.component.css']
 })
 export class ManoObraComponent implements OnInit {
@@ -70,7 +72,7 @@ export class ManoObraComponent implements OnInit {
         throw new Error('Entrada de datos invalido');
       }
       this.submitted = true;
-      const sendBody = {
+      const sendBody: Partial<DetalleManoObra> = {
         orden_id: this.model.id,
         descripcion: this.formModel.value.descripcion,
         precio: this.formModel.value.precio,
@@ -94,12 +96,12 @@ export class ManoObraComponent implements OnInit {
         throw new Error('Entrada de datos invalido');
       }
       this.submitted = true;
-      const sendBody = {
+      const sendBody: Partial<DetalleManoObra> = {
         orden_id: this.model.id,
         descripcion: this.formModel.value.descripcion,
         precio: this.formModel.value.precio,
       };
-      this.modelService.editManoObra(this.id, sendBody).subscribe(async () => {
+      this.modelService.editManoObra(this.id!, sendBody).subscribe(async () => {
         this.modelService.all(null, true).subscribe(() => {
           this.submitted = false;
           this.closeDialog(true);
@@ -122,7 +124,7 @@ export class ManoObraComponent implements OnInit {
       }
     }).afterClosed().subscribe(res => {
       if (res) {
-        this.modelService.deleteManoObra(this.id).subscribe(data => {
+        this.modelService.deleteManoObra(this.id!).subscribe(data => {
           this.submitted = false;
           this.closeDialog(true);
 

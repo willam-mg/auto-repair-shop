@@ -19,6 +19,7 @@ import { E } from '@angular/cdk/keycodes';
 @Component({
   selector: 'app-edit',
   templateUrl: './edit.component.html',
+  standalone: false,
   styleUrls: ['./edit.component.css']
 })
 export class EditComponent implements OnInit, OnDestroy {
@@ -231,7 +232,7 @@ export class EditComponent implements OnInit, OnDestroy {
             solicitud: this.formModel.value.solicitud,
             foto: this.formModel.value.foto,
             estado_vehiculo_otros: this.formModel.value.otros,
-            estado_vehiculo: this.accesorios.find(element => element.checked === true)!.nombre,
+            estado_vehiculo: this.accesorios.filter(element => element.checked === true),
             km_actual: this.formModel.value.km_actual,
             proximo_cambio: this.formModel.value.proximo_cambio,
             pago: this.formModel.value.pago,

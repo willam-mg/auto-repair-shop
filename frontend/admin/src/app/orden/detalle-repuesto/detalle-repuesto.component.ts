@@ -15,6 +15,7 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dial
 @Component({
   selector: 'app-detalle-repuesto',
   templateUrl: './detalle-repuesto.component.html',
+  standalone: false,
   styleUrls: ['./detalle-repuesto.component.css']
 })
 export class DetalleRepuestoComponent implements OnInit {
@@ -71,7 +72,7 @@ export class DetalleRepuestoComponent implements OnInit {
         throw new Error('Entrada de datos invalido');
       }
       this.submitted = true;
-      const sendBody = {
+      const sendBody: Partial<DetalleRepuesto> = {
         orden_id: this.model.id,
         repuesto: this.formModel.value.repuesto,
         precio: this.formModel.value.precio,
@@ -95,12 +96,12 @@ export class DetalleRepuestoComponent implements OnInit {
         throw new Error('Entrada de datos invalido');
       }
       this.submitted = true;
-      const sendBody = {
+      const sendBody: Partial<DetalleRepuesto> = {
         orden_id: this.model.id,
         repuesto: this.formModel.value.repuesto,
         precio: this.formModel.value.precio,
       };
-      this.modelService.editRepuesto(this.id, sendBody).subscribe(async () => {
+      this.modelService.editRepuesto(this.id!, sendBody).subscribe(async () => {
         this.modelService.all(null, true).subscribe(() => {
           this.submitted = false;
           this.closeDialog(true);
@@ -123,7 +124,7 @@ export class DetalleRepuestoComponent implements OnInit {
       }
     }).afterClosed().subscribe(res => {
       if (res) {
-        this.modelService.deleteRepuesto(this.id).subscribe(data => {
+        this.modelService.deleteRepuesto(this.id!).subscribe(data => {
           this.submitted = false;
           this.closeDialog(true);
 

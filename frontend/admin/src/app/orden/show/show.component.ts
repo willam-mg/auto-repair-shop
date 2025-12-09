@@ -19,10 +19,12 @@ import { ManoObraComponent } from '../mano-obra/mano-obra.component';
 import { OrdenService } from '../orden.service';
 import { OrdenRoutingModule } from '../orden-routing.module';
 import { MatDialog } from '@angular/material/dialog';
+import { DetalleManoObra } from '@app/models/detalle-mano-obra';
 
 @Component({
   selector: 'app-show',
   templateUrl: './show.component.html',
+  standalone: false,
   styleUrls: ['./show.component.css']
 })
 export class ShowComponent implements OnInit, OnDestroy {
@@ -145,7 +147,7 @@ export class ShowComponent implements OnInit, OnDestroy {
     this.modelService.printInWindow('reporte2');
   }
 
-  addManoObra(myManoObra = 0, idUpdate = false) {
+  addManoObra(myManoObra?:DetalleManoObra, idUpdate:boolean = false) {
     this.dialog.open(ManoObraComponent, {
       data: {
         model: this.model,
@@ -161,7 +163,7 @@ export class ShowComponent implements OnInit, OnDestroy {
     });
   }
 
-  addRepuesto(myRepuesto = 0, idUpdate = false) {
+  addRepuesto(myRepuesto?: DetalleRepuesto, idUpdate: boolean = false) {
     this.dialog.open(DetalleRepuestoComponent, {
       data: {
         model: this.model,

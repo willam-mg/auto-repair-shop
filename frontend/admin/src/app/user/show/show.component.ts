@@ -13,10 +13,11 @@ import { Subscription } from 'rxjs/internal/Subscription';
 @Component({
   selector: 'app-show',
   templateUrl: './show.component.html',
+  standalone: false,
   styleUrls: ['./show.component.css']
 })
 export class ShowComponent implements OnInit {
-  idUser: number;
+  idUser!: number;
   user: User;
   userData: User;
   subscription: Subscription;
@@ -32,13 +33,13 @@ export class ShowComponent implements OnInit {
     private title: Title) {
     this.user = new User();
     this.navigationService.setBack('/users');
-    this.userData = this.loginService.getUser();
+    this.userData = this.loginService.getUser()!;
     this.subscription = new Subscription();
   }
 
   ngOnInit() {
     this.subscription.add(
-      this.route.queryParams.subscribe(params => {
+      this.route.queryParams.subscribe((params: any) => {
         this.idUser = params.id;
         this.title.setTitle('Usuario ' + this.idUser);
         this.loadUser();

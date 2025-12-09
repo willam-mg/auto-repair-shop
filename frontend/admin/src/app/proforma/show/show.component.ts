@@ -22,6 +22,7 @@ import { MatDialog } from '@angular/material/dialog';
 @Component({
   selector: 'app-show',
   templateUrl: './show.component.html',
+  standalone: false,
   styleUrls: ['./show.component.css']
 })
 export class ShowComponent implements OnInit, OnDestroy {
@@ -146,7 +147,7 @@ export class ShowComponent implements OnInit, OnDestroy {
     this.modelService.printInWindow('reporte2');
   }
 
-  addManoObra(myManoObra = 0, idUpdate = false) {
+  addManoObra(myManoObra?: any, idUpdate: boolean = false) {
     this.dialog.open(ManoObraComponent, {
       data: {
         model: this.model,
@@ -162,7 +163,7 @@ export class ShowComponent implements OnInit, OnDestroy {
     });
   }
 
-  addRepuesto(myRepuesto = 0, idUpdate = false) {
+  addRepuesto(myRepuesto?: any, idUpdate = false) {
     this.dialog.open(DetalleRepuestoComponent, {
       data: {
         model: this.model,

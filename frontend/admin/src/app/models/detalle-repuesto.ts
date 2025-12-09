@@ -7,6 +7,7 @@ export class DetalleRepuesto {
     precio?: number;
     fecha?: string;
     cantidad?: number;
+    subtotal?: number;
     constructor() {
         this.id = null;
     }

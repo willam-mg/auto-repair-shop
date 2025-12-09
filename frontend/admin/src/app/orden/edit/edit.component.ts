@@ -18,6 +18,7 @@ import { MatDialog } from '@angular/material/dialog';
 @Component({
   selector: 'app-edit',
   templateUrl: './edit.component.html',
+  standalone: false,
   styleUrls: ['./edit.component.css']
 })
 export class EditComponent implements OnInit, OnDestroy {
@@ -213,7 +214,7 @@ export class EditComponent implements OnInit, OnDestroy {
             this.formModel.value.fecha_salida = moment(this.formModel.value.fecha_salida).format('YYYY-MM-DD');
           }
 
-          const objToSend = {
+          const objToSend: Partial<Orden> = {
             propietario: this.formModel.value.propietario,
             telefono: this.formModel.value.telefono,
             encargado: this.formModel.value.encargado,

@@ -38,7 +38,7 @@ export class OrdenService {
     return model;
   }
 
-  public create(order: Orden) {
+  public create(order: Partial<Orden>) {
     return this.http.post(path + '/orden/create', order, httpHeaders)
       .pipe(
         tap((data: any) => {
@@ -63,7 +63,7 @@ export class OrdenService {
       );
   }
 
-  public addManoObra(body: DetalleManoObra) {
+  public addManoObra(body: Partial<DetalleManoObra>) {
     return this.http.post(path + '/orden/detalle/manoobra', body, httpHeaders)
       .pipe(
         tap((data: any) => {
@@ -75,7 +75,7 @@ export class OrdenService {
       );
   }
 
-  public addRepuesto(detalleRepuesto: DetalleRepuesto) {
+  public addRepuesto(detalleRepuesto: Partial<DetalleRepuesto>) {
     return this.http.post(path + '/orden/detalle/add-repuesto', detalleRepuesto, httpHeaders)
       .pipe(
         tap((data: any) => {
@@ -87,7 +87,7 @@ export class OrdenService {
       );
   }
 
-  public editManoObra(id: number, detalleManoObra: DetalleManoObra) {
+  public editManoObra(id: number, detalleManoObra: Partial<DetalleManoObra>) {
     return this.http.put(path + '/orden/detalle/editmanoobra/' + id, detalleManoObra, httpHeaders)
       .pipe(
         tap((data: any) => {
@@ -99,7 +99,7 @@ export class OrdenService {
       );
   }
 
-  public editRepuesto(id: number, detalleRespuesto: DetalleRepuesto) {
+  public editRepuesto(id: number, detalleRespuesto: Partial<DetalleRepuesto>) {
     return this.http.put(path + '/orden/detalle/edit-repuesto/' + id, detalleRespuesto, httpHeaders)
       .pipe(
         tap((data: any) => {
@@ -253,7 +253,7 @@ export class OrdenService {
     return htmlStr.join('\r\n');
   }
 
-  public update(id: number, orden: Orden) {
+  public update(id: number, orden: Partial<Orden>) {
     return this.http.put(path + '/orden/update/' + id, orden, httpHeaders)
       .pipe(
         tap((data: any) => {

@@ -9,10 +9,11 @@ import { Subscription } from 'rxjs/internal/Subscription';
 @Component({
   selector: 'app-list',
   templateUrl: './list.component.html',
+  standalone: false,
   styleUrls: ['./list.component.css']
 })
 export class ListComponent implements OnInit, OnDestroy {
-  usuarios: Array<User>;
+  usuarios: Array<User> = [];
   submitted: boolean;
   displayedColumns: string[] = [
     'foto',
@@ -58,7 +59,7 @@ export class ListComponent implements OnInit, OnDestroy {
     );
   }
 
-  pagination(event) {
+  pagination(event: any) {
     this.userService.page.setValues((event.pageIndex + 1 ), event.length, event.pageSize);
     this.getUsuarios(true);
   }

@@ -19,6 +19,7 @@ import { MatDialog } from '@angular/material/dialog';
 @Component({
   selector: 'app-create',
   templateUrl: './create.component.html',
+  standalone: false,
   styleUrls: ['./create.component.css']
 })
 

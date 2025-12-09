@@ -12,6 +12,7 @@ import { OrdenService } from 'src/app/orden/orden.service';
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
+  standalone: false,
   styleUrls: ['./dashboard.component.css']
 })
 export class DashboardComponent implements OnInit, OnDestroy {
@@ -33,7 +34,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.ordenes = [];
     this.title.setTitle(`Valle motor's`);
     this.userData = new User();
-    this.userData = this.loginService.getUser();
+    this.userData = this.loginService.getUser()!;
 
     this.model = new Orden();
     this.model.estado = 0;

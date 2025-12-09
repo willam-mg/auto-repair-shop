@@ -12,11 +12,12 @@ import { NavigationService } from 'src/app/shared/services/navigation.service';
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.component.html',
+  standalone: false,
   styleUrls: ['./profile.component.css']
 })
 export class ProfileComponent implements OnInit {
   idUser: any;
-  user: User;
+  user: User = new User();
   submitted:boolean;
 
   constructor(
@@ -43,7 +44,7 @@ export class ProfileComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.user = this.loginService.getUser();
+    this.user = this.loginService.getUser()!;
   }
 
   goBack(){

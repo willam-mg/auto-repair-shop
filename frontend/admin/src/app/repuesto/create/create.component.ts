@@ -9,6 +9,7 @@ import { RepuestoService } from '../repuesto.service';
 @Component({
   selector: 'app-create',
   templateUrl: './create.component.html',
+  standalone: false,
   styleUrls: ['./create.component.css']
 })
 export class CreateComponent implements OnInit {
@@ -16,8 +17,8 @@ export class CreateComponent implements OnInit {
   model: Repuesto;
   submitted: boolean;
   formModel: FormGroup;
-  passwordIcon: string;
-  passwordConfirmationIcon: string;
+  passwordIcon: string = '';
+  passwordConfirmationIcon: string = '';
 
   constructor(
     private modelService: RepuestoService,

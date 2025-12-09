@@ -6,6 +6,7 @@ import { AlertComponent } from 'src/app/shared/alert/alert.component';
 @Component({
   selector: 'app-accesorios',
   templateUrl: './accesorios.component.html',
+  standalone: false,
   styleUrls: ['./accesorios.component.css']
 })
 export class AccesoriosComponent implements OnInit {

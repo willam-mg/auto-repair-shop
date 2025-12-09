@@ -19,6 +19,7 @@ import { MatDialog } from '@angular/material/dialog';
 @Component({
   selector: 'app-create',
   templateUrl: './create.component.html',
+  standalone: false,
   styleUrls: ['./create.component.css']
 })
 
@@ -487,7 +488,7 @@ export class CreateComponent implements OnInit {
       this.firstFormGroup.value.fecha = moment(this.firstFormGroup.value.fecha).format('YYYY-MM-DD');
       const accesoriosSeleccionados = this.accesorios.filter(element => element.checked === true);
 
-      const objToSend = {
+      const objToSend: Partial<Orden> = {
         propietario: this.firstFormGroup.value.propietario,
         telefono: this.firstFormGroup.value.telefono,
         encargado: this.firstFormGroup.value.encargado,

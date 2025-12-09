@@ -14,6 +14,7 @@ import { ProformaService } from '../proforma.service';
 @Component({
   selector: 'app-list',
   templateUrl: './list.component.html',
+  standalone: false,
   styleUrls: ['./list.component.css'],
   // changeDetection: ChangeDetectionStrategy.OnPush
 })

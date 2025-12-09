@@ -14,7 +14,7 @@ export class Page {
         return this.index - 1;
     }
 
-    public setValues(current, length, size) {
+    public setValues(current: number, length: number, size: number) {
         this.index = current;
         this.length = length;
         this.size = size;

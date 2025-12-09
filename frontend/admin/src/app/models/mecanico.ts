@@ -22,6 +22,6 @@ export class Mecanico {
         this.especialidad = '';
         this.fecha_ingreso = '';
         this.fecha_salida = '';
-        this.foto = null;
+        this.foto = '';
     }
 }

@@ -7,12 +7,12 @@ import { Router } from '@angular/router';
 
 export class NavigationService {
   private urlBack: string;
-  private paramId: number;
+  private paramId?: number;
 
   constructor(private router: Router) {
     this.urlBack = '/';
   }
-  setBack(url: string, id: number = null) {
+  setBack(url: string, id?: number) {
     this.paramId = id;
     this.urlBack = url;
   }

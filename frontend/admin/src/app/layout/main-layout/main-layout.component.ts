@@ -10,6 +10,7 @@ import { LoadingService } from 'src/app/loading/loading.service';
 @Component({
   selector: 'app-main-layout',
   templateUrl: './main-layout.component.html',
+  standalone: false,
   styleUrls: ['./main-layout.component.scss']
 })
 export class MainLayoutComponent implements OnInit {
@@ -27,7 +28,7 @@ export class MainLayoutComponent implements OnInit {
   }
   
   ngOnInit() {
-    this.userData = this.loginService.getUser()
+    this.userData = this.loginService.getUser()!
   }
 
   onLoggedout() {

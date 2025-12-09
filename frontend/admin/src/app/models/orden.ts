@@ -1,3 +1,4 @@
+import { Accesorio } from './accesorio';
 import { DetalleManoObra } from './detalle-mano-obra';
 import { DetalleRepuesto } from './detalle-repuesto';
 import { EstadoVehiculo } from './estado-vehiculo';
@@ -18,7 +19,7 @@ export class Orden {
     tanque: string;
     solicitud: string;
     responsable: string;
-    estado_vehiculo: string;
+    estado_vehiculo: Array<Accesorio>;
     estado_vehiculo_otros: string;
     fecha_salida: string;
     km_actual: string;
@@ -55,7 +56,7 @@ export class Orden {
         this.tanque = '';
         this.solicitud = '';
         this.responsable = '';
-        this.estado_vehiculo = '';
+        this.estado_vehiculo = [];
         this.estado_vehiculo_otros = '';
         this.fecha_salida = '';
         this.km_actual = '';

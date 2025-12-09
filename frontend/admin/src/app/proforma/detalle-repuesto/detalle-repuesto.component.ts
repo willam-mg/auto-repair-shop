@@ -14,6 +14,7 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dial
 @Component({
   selector: 'app-detalle-repuesto',
   templateUrl: './detalle-repuesto.component.html',
+  standalone: false,
   styleUrls: ['./detalle-repuesto.component.css']
 })
 export class DetalleRepuestoComponent implements OnInit {
@@ -74,7 +75,7 @@ export class DetalleRepuestoComponent implements OnInit {
         throw new Error('Entrada de datos invalido');
       }
       this.submitted = true;
-      const sendBody:Partial<DetalleRepuesto> = {
+      const sendBody: Partial<DetalleRepuesto> = {
         orden_id: this.model.id,
         repuesto: this.formModel.value.repuesto,
         cantidad: this.formModel.value.cantidad,

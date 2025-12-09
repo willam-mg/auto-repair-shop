@@ -12,6 +12,7 @@ import { DetalleManoObra } from '@app/models/detalle-mano-obra';
 @Component({
   selector: 'app-mano-obra',
   templateUrl: './mano-obra.component.html',
+  standalone: false,
   styleUrls: ['./mano-obra.component.css']
 })
 export class ManoObraComponent implements OnInit {
